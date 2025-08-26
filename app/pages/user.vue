@@ -5,7 +5,9 @@
       <div class="mb-2"><span class="font-semibold">Name:</span> {{ name }}</div>
       <div class="mb-2"><span class="font-semibold">Age:</span> {{ age }}</div>
       <div class="mb-2"><span class="font-semibold">Department:</span> {{ department }}</div>
-      <NuxtLink to="/" class="text-blue-600 hover:underline mt-4 inline-block">Back to Home</NuxtLink>
+      <NuxtLink to="/">
+        <Button>Back to Home</Button>
+      </NuxtLink>
     </div>
   </div>
 </template>
