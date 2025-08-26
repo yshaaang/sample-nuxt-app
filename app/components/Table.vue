@@ -1,6 +1,16 @@
 <template>
   <div class="flex flex-col gap-y-4">
-    <div ref="container" class="overflow-y-auto border min-h-0" :style="{ maxHeight: maxHeight ?? 'auto' }">
+    <div class="flex flex-wrap gap-2 mb-2">
+      <FilterButton
+        v-for="dept in uniqueDepartments"
+        :key="dept"
+        :selected="selectedDepartments.includes(dept)"
+        @toggle="toggleDepartment(dept)"
+      >
+        {{ dept }}
+      </FilterButton>
+    </div>
+    <div ref="container" class="overflow-y-auto border min-h-0" :style="{ height: lockedHeight ?? 'auto' }">
       <table class="min-w-full">
         <thead class="bg-gray-100">
           <tr>
@@ -39,17 +49,17 @@
         </select>
       </div>
       <div>
-        <button
-          class="px-2 py-1 border rounded mr-1 cursor-pointer hover:bg-gray-100"
+        <Button
+          class="mr-1"
           :disabled="currentPage === 1"
           @click="currentPage--"
-        >Prev</button>
+        >Prev</Button>
         <span>Page {{ currentPage }} of {{ totalPages }}</span>
-        <button
-          class="px-2 py-1 border rounded ml-1 cursor-pointer hover:bg-gray-100"
+        <Button
+          class="ml-1"
           :disabled="currentPage === totalPages"
           @click="currentPage++"
-        >Next</button>
+        >Next</Button>
       </div>
     </div>
   </div>
@@ -80,7 +90,7 @@ const sortOrder = ref<'asc' | 'desc'>('asc')
 
 // Container height
 const container = ref<HTMLDivElement | null>(null)
-const maxHeight = ref<string | null>(null)
+const lockedHeight = ref<string | null>(null)
 
 function sortBy(key: keyof Row) {
   if (sortKey.value === key) {
@@ -91,8 +101,28 @@ function sortBy(key: keyof Row) {
   }
 }
 
+// Department filter state
+const uniqueDepartments = computed<string[]>(() => {
+  const set = new Set(props.data.map(row => row.department))
+  return Array.from(set)
+})
+const selectedDepartments = ref<string[]>([])
+
+function toggleDepartment(dept: string) {
+  if (selectedDepartments.value.includes(dept)) {
+    selectedDepartments.value = selectedDepartments.value.filter(d => d !== dept)
+  } else {
+    selectedDepartments.value.push(dept)
+  }
+}
+
+const filteredData = computed<Row[]>(() => {
+  if (selectedDepartments.value.length === 0) return props.data
+  return props.data.filter(row => selectedDepartments.value.includes(row.department))
+})
+
 const sortedData = computed<Row[]>(() => {
-  return [...props.data].sort((a, b) => {
+  return [...filteredData.value].sort((a, b) => {
     const valA = a[sortKey.value]
     const valB = b[sortKey.value]
     if (valA < valB) return sortOrder.value === 'asc' ? -1 : 1
@@ -135,7 +165,7 @@ function handleRowClick(row: Row) {
 onMounted(async () => {
   await nextTick()
   if (container.value) {
-    maxHeight.value = container.value.offsetHeight + 'px'
+    lockedHeight.value = container.value.offsetHeight + 'px'
   }
 })
 </script>
