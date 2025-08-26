@@ -1,11 +1,11 @@
 <template>
-  <table class="min-w-full border border-gray-300">
+  <table class="min-w-full border">
     <thead class="bg-gray-100">
       <tr>
         <th
           v-for="col in columns"
           :key="col.key"
-          class="px-4 py-2 border cursor-pointer"
+          class="px-4 py-2 border cursor-pointer hover:bg-gray-300"
           @click="sortBy(col.key)"
         >
           {{ col.label }}
@@ -16,7 +16,12 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="(row, index) in sortedData" :key="index" class="hover:bg-gray-50">
+      <tr
+        v-for="(row, index) in sortedData"
+        :key="index"
+        class="hover:bg-blue-100 cursor-pointer transition-colors"
+        @click="handleRowClick(row)"
+      >
         <td class="px-4 py-2 border">{{ row.name }}</td>
         <td class="px-4 py-2 border">{{ row.age }}</td>
         <td class="px-4 py-2 border">{{ row.department }}</td>
@@ -66,4 +71,12 @@ const sortedData = computed<Row[]>(() => {
     return 0
   })
 })
+
+const router = useRouter()
+function handleRowClick(row: Row) {
+  router.push({
+    path: '/user',
+    query: { name: row.name, age: String(row.age), department: row.department }
+  })
+}
 </script>
